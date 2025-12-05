@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ gambar Ai generator</title>
+    <style>
+        /* Neon Cyberpunk Style */
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+            --dark-bg: #1a1a2e;
+            --card-bg: #2c2c54;
+            --text-color: #e0e0e0;
+            --border-glow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue);
+            --button-glow: 0 0 5px var(--neon-pink), 0 0 15px var(--neon-pink);
+        }
+
+        body {
+            font-family: 'Space Mono', monospace, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+            padding: 20px;
+
+            /* Background Image Only */
+            background-image: url('https://i.ibb.co/DgTnC7Jd/1000037260.png');
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed; 
+            background-color: var(--dark-bg); 
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7), var(--border-glow); 
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid var(--neon-blue);
+        }
+
+        h2 {
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink);
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            letter-spacing: 2px;
+        }
+
+        input[type="text"] {
+            width: calc(100% - 24px);
+            padding: 12px;
+            margin: 15px 0;
+            background-color: #0d0d1a;
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+            border-radius: 5px;
+            font-size: 16px;
+            box-shadow: inset 0 0 3px var(--neon-blue);
+            transition: box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: inset 0 0 5px var(--neon-blue), 0 0 8px var(--neon-blue);
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--neon-pink);
+            color: var(--dark-bg);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: var(--button-glow);
+            transition: background-color 0.3s, box-shadow 0.3s, transform 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 5px; /* Added margin for control buttons */
+        }
+
+        button:hover {
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 5px var(--neon-blue), 0 0 15px var(--neon-blue);
+            transform: translateY(-1px);
+        }
+        
+        /* New Styles for Download Button */
+        #image-controls {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--neon-blue);
+        }
+
+        #download-button {
+            background-color: var(--card-bg); /* Darker background */
+            color: var(--neon-blue); /* Neon Blue text */
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 5px var(--neon-blue);
+            margin-top: 10px;
+        }
+
+        #download-button:hover {
+            background-color: var(--neon-blue);
+            color: var(--dark-bg);
+            box-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+        }
+
+
+        #image-display {
+            margin-top: 25px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background-color: #0d0d1a;
+            border: 1px solid var(--neon-pink);
+            box-shadow: 0 0 8px var(--neon-pink) inset;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #generated-image {
+            max-width: 100%;
+            max-height: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .loading-text {
+            color: var(--neon-blue);
+            font-style: italic;
+            text-shadow: 0 0 3px var(--neon-blue);
+            padding: 15px;
+        }
+        
+        /* Error text style */
+        #image-display p {
+            padding: 15px;
+        }
+
+        #image-display p a {
+            color: var(--neon-pink);
+            text-decoration: none;
+            text-shadow: 0 0 3px var(--neon-pink);
+        }
+        
+        #image-display p a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Bang_janZ</h2>
+   <h2>TEX TO IMAGE V4</h2>
+    
+    <input type="text" id="prompt-input" placeholder="Enter your high-res, cyberpunk prompt..." value=" Beautyfull ai robot  girl  ">
+    <button onclick="generateImage()">Buat Gambar</button>
+
+    <div id="image-display">
+        <p class="loading-text">Sedang mengInisialisasi Transmisi...</p>
+    </div>
+    
+    <!-- Download Controls (Hidden until image loads) -->
+    <div id="image-controls" style="display: none;">
+   
+</div>
+
+<script>
+    const API_ENDPOINT = 'https://img.jalam946262.workers.dev/?prompt='; 
+
+    /**
+     * Initiates the image generation process based on the user's prompt.
+     */
+    async function generateImage() {
+        const prompt = document.getElementById('prompt-input').value;
+        const displayArea = document.getElementById('image-display');
+        const controlsArea = document.getElementById('image-controls'); // New: Get controls area
+
+        // Hide controls immediately
+        controlsArea.style.display = 'none';
+
+        if (!prompt) {
+            // Use custom message box instead of alert()
+            displayArea.innerHTML = '<p style="color: var(--neon-pink);">SYSTEM ERROR: Input field is NULL. Please enter a prompt!</p>';
+            return;
+        }
+
+        // 1. Show Loading State (Neon style)
+        displayArea.innerHTML = `<p class="loading-text">Sedang memproses prompt: **${prompt}**... <br> (Harap diperhatikan adanya keterlambatan dalam transfer data.)</p>`;
+
+        try {
+            // 2. Construct the API call URL
+            const encodedPrompt = encodeURIComponent(prompt);
+            const fullApiUrl = API_ENDPOINT + encodedPrompt;
+            
+            // 3. Set the image source directly to the API URL
+            const imageHtml = `<img id="generated-image" src="${fullApiUrl}" alt="${prompt}" onerror="handleImageError(this, '${prompt}')">`;
+            
+            // Wait a brief moment to simulate processing before displaying the image
+            setTimeout(() => {
+                displayArea.innerHTML = imageHtml;
+                controlsArea.style.display = 'block'; // Show controls on successful load
+            }, 1000); 
+
+        } catch (error) {
+            // 4. Handle any fetch or request errors
+            console.error('CRITICAL SYSTEM FAILURE (Error generating image):', error);
+            displayArea.innerHTML = '<p style="color: var(--neon-pink);">Error: CRITICAL SYSTEM FAILURE. Connection to Image API LOST.</p>';
+            controlsArea.style.display = 'none'; // Ensure controls remain hidden on failure
+        }
+    }
+
+    /**
+     * Function to handle broken image links (Neon style)
+     * @param {HTMLImageElement} imgElement - The image element that failed to load.
+     * @param {string} prompt - The prompt used to generate the image.
+     */
+    function handleImageError(imgElement, prompt) {
+        const displayArea = document.getElementById('image-display');
+        const controlsArea = document.getElementById('image-controls'); // New: Get controls area
+        
+        imgElement.remove(); // Remove the broken <img> tag
+        controlsArea.style.display = 'none'; // Hide controls on error
+        
+        displayArea.innerHTML = `
+            <p style="color: var(--neon-pink); padding: 20px;">
+                Image Asset Corrupted or API Endpoint Invalid.
+                <br>
+                <span class="loading-text">Check your console for error logs or ensure 
+                <a href="${API_ENDPOINT}${encodeURIComponent(prompt)}" target="_blank">the API URL is active.</a></span>
+            </p>
+        `;
+    }
+
+    /**
+     * Triggers the download of the currently displayed image.
+     */
+    function downloadImage() {
+        const image = document.getElementById('generated-image');
+        
+        // Basic check if an image is loaded
+        if (!image || !image.src || image.src.includes('handleImageError')) {
+            document.getElementById('image-display').innerHTML = '<p style="color: var(--neon-pink);">Error: No verified image data stream available for download.</p>';
+            return;
+        }
+
+        // Create a temporary anchor element
+        const a = document.createElement('a');
+        
+        // Set the link to the image source
+        a.href = image.src;
+
+        // Create a thematic filename based on the prompt
+        const prompt = document.getElementById('prompt-input').value;
+        const filename = 'Bang_janZ' + prompt.replace(/[^a-z0-9]/gi, '_').substring(0, 30) + '.png';
+        a.download = filename;
+
+        // Programmatically click the link to initiate the download
+        document.body.appendChild(a);
+        a.click();
+        
+        // Clean up the temporary link
+        document.body.removeChild(a);
+    }
+
+    // Call generateImage on load with the default prompt
+    window.onload = generateImage;
+</script>
+
+</body>
+</html>
